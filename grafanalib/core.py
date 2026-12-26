@@ -89,6 +89,7 @@ ALERTLIST_TYPE = 'alertlist'
 BARGAUGE_TYPE = 'bargauge'
 GAUGE_TYPE = 'gauge'
 DASHBOARDLIST_TYPE = 'dashlist'
+FLAMEGRAPH_TYPE = 'flamegraph'
 LOGS_TYPE = 'logs'
 HEATMAP_TYPE = 'heatmap'
 STATUSMAP_TYPE = 'flant-statusmap-panel'
@@ -3962,6 +3963,41 @@ class DashboardList(Panel):
                 'query': self.searchQuery,
                 'tags': self.searchTags,
                 'type': DASHBOARDLIST_TYPE,
+            }
+        )
+
+
+@attr.s
+class FlameGraph(Panel):
+    """Display profile data as a flame graph.
+
+    https://grafana.com/docs/grafana/latest/panels-visualizations/visualizations/flame-graph/
+
+    :param unit: Unit for profile values.
+    :param decimals: Decimal places to display, or None for automatic precision.
+    :param showFlameGraphOnly: Show only the flame graph.
+    :param overrides: Field configuration overrides.
+    """
+
+    unit = attr.ib(default='', validator=instance_of(str))
+    decimals = attr.ib(default=None, validator=attr.validators.optional(instance_of(int)))
+    showFlameGraphOnly = attr.ib(default=False, validator=instance_of(bool))
+    overrides = attr.ib(default=attr.Factory(list), validator=instance_of(list))
+
+    def to_json_data(self):
+        return self.panel_json(
+            {
+                'type': FLAMEGRAPH_TYPE,
+                'fieldConfig': {
+                    'defaults': {
+                        'unit': self.unit,
+                        'decimals': self.decimals,
+                    },
+                    'overrides': self.overrides,
+                },
+                'options': {
+                    'showFlameGraphOnly': self.showFlameGraphOnly,
+                },
             }
         )
 
