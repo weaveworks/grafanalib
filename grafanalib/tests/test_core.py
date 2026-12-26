@@ -528,6 +528,28 @@ def test_dashboard_list():
     assert data['starred'] is True
 
 
+def test_flame_graph_panel():
+    panel = G.FlameGraph('pyroscope', ['cpu_profile'], 'CPU usage')
+    data = panel.to_json_data()
+    assert data['type'] == 'flamegraph'
+    assert data['datasource'] == 'pyroscope'
+    assert data['targets'] == ['cpu_profile']
+    assert data['title'] == 'CPU usage'
+    assert data['options']['showFlameGraphOnly'] is False
+    assert data['fieldConfig']['defaults'].get('decimals') is None
+    assert data['fieldConfig']['overrides'] == []
+
+
+def test_flame_graph_options():
+    overrides = [{'matcher': {'id': 'byName', 'options': 'value'}, 'properties': []}]
+    panel = G.FlameGraph(unit='ms', decimals=0, showFlameGraphOnly=True, overrides=overrides)
+    data = panel.to_json_data()
+    assert data['options']['showFlameGraphOnly'] is True
+    assert data['fieldConfig']['defaults']['unit'] == 'ms'
+    assert data['fieldConfig']['defaults']['decimals'] == 0
+    assert data['fieldConfig']['overrides'] == overrides
+
+
 def test_logs_panel():
     data_source = 'dummy data source'
     targets = ['dummy_prom_query']
